@@ -39,22 +39,22 @@
     <section class="conversation">
       <header class="conversation-header">
         <div>
-          <span class="eyebrow">Conversación activa</span>
           <h1 id="conversationTitle">Usuario remoto</h1>
-          <p id="callStatus" class="call-status" role="status" aria-live="polite">Sin llamada</p>
+          <p class="conversation-context">Conversación activa</p>
+          <p id="callStatus" class="call-status" data-state="idle" role="status" aria-live="polite">Sin llamada</p>
         </div>
         <div class="call-actions" aria-label="Controles de llamada">
           <button id="callButton" type="button" class="icon-button call" title="Iniciar llamada" aria-label="Iniciar llamada" disabled>
-            <span aria-hidden="true">☎</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72l.38 2.84a2 2 0 0 1-.57 1.7L7.1 9.05a16 16 0 0 0 6 6l1.79-1.79a2 2 0 0 1 1.7-.57l2.84.38a2 2 0 0 1 1.57 1.85Z"/></svg>
           </button>
           <button id="hangupButton" type="button" class="icon-button hangup" title="Colgar" aria-label="Colgar" disabled>
-            <span aria-hidden="true">✕</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 10.6a16 16 0 0 0 3.3 3.3"/><path d="M7.1 9.1a16 16 0 0 1 6-6l1.8 1.8a2 2 0 0 0 1.7.6l2.8-.4A2 2 0 0 1 21 7v2.2"/><path d="m2.1 16.9 2.8.4a2 2 0 0 0 1.7-.6l1.1-1.1"/></svg>
           </button>
           <button id="muteButton" type="button" class="icon-button" title="Silenciar micrófono" aria-label="Silenciar micrófono" disabled>
-            <span aria-hidden="true">MIC</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
           </button>
           <button id="cameraButton" type="button" class="icon-button" title="Desactivar cámara" aria-label="Desactivar cámara" disabled>
-            <span aria-hidden="true">CAM</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
           </button>
         </div>
       </header>
@@ -80,16 +80,16 @@
 
       <div id="messages" class="messages" aria-live="polite">
         <div class="empty-state">
-          <div class="empty-icon" aria-hidden="true">⇄</div>
+          <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15l-3-3m4 13H5l3 3"/></svg></div>
           <h2>Listo para conversar</h2>
           <p>Escribe un mensaje para probar la señalización entre los nodos.</p>
         </div>
       </div>
 
       <form id="messageForm" class="composer">
-        <button type="button" id="fileButton" class="attach-button" title="Enviar archivo" disabled>+</button>
+        <button type="button" id="fileButton" class="attach-button" title="Enviar archivo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <input id="messageInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="2000">
-        <button type="submit" class="send-button" aria-label="Enviar mensaje">➤</button>
+        <button type="submit" class="send-button" aria-label="Enviar mensaje"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
       </form>
     </section>
   </main>

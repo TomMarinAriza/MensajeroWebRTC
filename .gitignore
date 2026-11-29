@@ -16,3 +16,11 @@ desktop.ini
 # Archivos temporales
 *.log
 *.tmp
+
+# Contexto y archivos locales de Impeccable
+.impeccable/
+
+# Skill de Impeccable instalada localmente
+.github/skills/impeccable/
+.github/agents/impeccable-*.agent.md
+.github/hooks/impeccable.json

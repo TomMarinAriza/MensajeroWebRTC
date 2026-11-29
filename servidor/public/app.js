@@ -57,6 +57,13 @@ function actualizarControles() {
 
 function mostrarEstadoLlamada(texto) {
   callStatus.textContent = texto;
+  if (texto === 'En llamada' || texto.startsWith('Llamada conectada.')) {
+    callStatus.dataset.state = 'active';
+  } else if (/llamando|entrante|conectando|solicitando|inestable/i.test(texto)) {
+    callStatus.dataset.state = 'pending';
+  } else {
+    callStatus.dataset.state = 'idle';
+  }
 }
 
 function enviarSenal(type, payload = {}) {
@@ -99,10 +106,10 @@ function finalizarLlamada({ avisar = false, mensaje = '' } = {}) {
   incomingOffer = null;
   pendingIceCandidates = [];
   incomingCall.hidden = true;
-  muteButton.textContent = 'MIC';
+  muteButton.classList.remove('is-muted');
   muteButton.title = 'Silenciar micrófono';
   muteButton.setAttribute('aria-label', 'Silenciar micrófono');
-  cameraButton.textContent = 'CAM';
+  cameraButton.classList.remove('is-camera-off');
   cameraButton.title = 'Desactivar cámara';
   cameraButton.setAttribute('aria-label', 'Desactivar cámara');
   mostrarEstadoLlamada('Sin llamada');
@@ -313,7 +320,7 @@ muteButton.addEventListener('click', () => {
   if (!localStream) return;
   const silenciado = localStream.getAudioTracks().every((track) => !track.enabled);
   for (const track of localStream.getAudioTracks()) track.enabled = silenciado;
-  muteButton.textContent = silenciado ? 'MIC' : 'OFF';
+  muteButton.classList.toggle('is-muted', !silenciado);
   muteButton.title = silenciado ? 'Silenciar micrófono' : 'Activar micrófono';
   muteButton.setAttribute('aria-label', muteButton.title);
 });
@@ -322,7 +329,7 @@ cameraButton.addEventListener('click', () => {
   if (!localStream) return;
   const apagada = localStream.getVideoTracks().every((track) => !track.enabled);
   for (const track of localStream.getVideoTracks()) track.enabled = apagada;
-  cameraButton.textContent = apagada ? 'CAM' : 'OFF';
+  cameraButton.classList.toggle('is-camera-off', !apagada);
   cameraButton.title = apagada ? 'Desactivar cámara' : 'Activar cámara';
   cameraButton.setAttribute('aria-label', cameraButton.title);
 });
