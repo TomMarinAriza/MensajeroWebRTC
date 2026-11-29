@@ -17,3 +17,11 @@
 - **Problema:** si `nodo-a` arranca antes que `nodo-b`, la primera conexión falla (`ECONNREFUSED`).
 - **Solución:** reconexión automática cada 2 s y cola de mensajes pendientes. Se prefirió a `depends_on`, porque los dos nodos dependen uno del otro.
 - **Uso de IA:** se usó un asistente de IA (Claude) para revisar la estructura del servidor y redactar el README; el código fue probado y entendido por mí.
+
+## Sesión 4 — 2026-11-29 · 1.0 h
+- **Qué hice:** revisé el estado del repositorio y su fase de entrega, contrastando el código, el despliegue Docker, el README, los diagramas UML y la bitácora con los requisitos del laboratorio. Separé los pendientes para abordar primero la documentación y después implementar la interfaz y WebRTC en tareas individuales.
+- **Problema:** faltaba registrar de forma completa el trabajo realizado el día de la entrega y confirmar qué partes del proyecto estaban realmente implementadas frente a las que solo aparecían como planes en el informe.
+- **Solución:** se documentó el estado real sin modificar el código ya existente y se dejó una lista priorizada: interfaz web, chat visual, videollamada, transferencia de archivos, video de demostración y PDF final.
+- **Problema:** al intentar validar `docker compose`, Docker Desktop no estaba iniciado y el comando no pudo conectar con su motor Linux.
+- **Solución:** quedó como tarea inmediata arrancar Docker Desktop y ejecutar `docker compose up --build` antes de continuar con la versión final.
+- **Uso de IA:** utilicé asistencia de IA para inspeccionar el repositorio, identificar diferencias entre el avance implementado y los requisitos del laboratorio, y organizar esta entrada de la bitácora sin modificar el código existente.
