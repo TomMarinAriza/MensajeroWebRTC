@@ -25,3 +25,9 @@
 - **Problema:** al intentar validar `docker compose`, Docker Desktop no estaba iniciado y el comando no pudo conectar con su motor Linux.
 - **Solución:** quedó como tarea inmediata arrancar Docker Desktop y ejecutar `docker compose up --build` antes de continuar con la versión final.
 - **Uso de IA:** utilicé asistencia de IA para inspeccionar el repositorio, identificar diferencias entre el avance implementado y los requisitos del laboratorio, y organizar esta entrada de la bitácora sin modificar el código existente.
+
+## Sesión 5 — 2026-11-29 · 0.25 h
+- **Qué hice:** inicié el punto 1 del desarrollo creando una interfaz web para el chat, con nombre de usuario, estado del nodo remoto e historial visible de mensajes. Probé la interfaz en los dos nodos locales.
+- **Problema:** al intentar enviar un mensaje desde el navegador, el formulario fallaba con `ReferenceError: text is not defined`; el mensaje no se enviaba.
+- **Solución:** corregí el objeto enviado por WebSocket para usar la variable `texto` que contiene el mensaje escrito. Recargué la página y confirmé que el mensaje aparecía en el chat del nodo A y llegaba al navegador conectado al nodo B.
+- **Uso de IA:** utilicé asistencia de IA para localizar el error a partir de los eventos del navegador, corregir la referencia y comprobar el envío de extremo a extremo.
