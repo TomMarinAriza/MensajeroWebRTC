@@ -71,7 +71,7 @@ messageForm.addEventListener('submit', (evento) => {
   socket.send(JSON.stringify({
     type: 'chat',
     from: nombre,
-    payload: { text },
+    payload: { text: texto },
   }));
   agregarMensaje(texto, nombre, true);
   messageInput.value = '';
