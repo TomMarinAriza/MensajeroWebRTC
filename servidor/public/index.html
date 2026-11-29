@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mensajero WebRTC UTP</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <strong>Mensajero UTP</strong>
+          <span>WebRTC distribuido</span>
+        </div>
+      </div>
+
+      <section class="profile">
+        <label for="userName">Tu nombre</label>
+        <input id="userName" value="Usuario" maxlength="30" autocomplete="nickname">
+      </section>
+
+      <section class="peer-card">
+        <div class="peer-avatar">P</div>
+        <div>
+          <strong>Usuario remoto</strong>
+          <span id="peerStatus" class="status offline">Desconectado</span>
+        </div>
+      </section>
+
+      <div class="node-info">
+        <span>Nodo</span>
+        <strong id="nodeName">Detectando...</strong>
+      </div>
+    </aside>
+
+    <section class="conversation">
+      <header class="conversation-header">
+        <div>
+          <span class="eyebrow">Conversación activa</span>
+          <h1 id="conversationTitle">Usuario remoto</h1>
+        </div>
+        <div class="call-actions" aria-label="Controles de llamada">
+          <button id="callButton" type="button" class="icon-button call" title="Iniciar llamada" disabled>
+            <span aria-hidden="true">☎</span>
+          </button>
+          <button id="muteButton" type="button" class="icon-button" title="Silenciar" disabled>
+            <span aria-hidden="true">MIC</span>
+          </button>
+          <button id="cameraButton" type="button" class="icon-button" title="Desactivar cámara" disabled>
+            <span aria-hidden="true">CAM</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">⇄</div>
+          <h2>Listo para conversar</h2>
+          <p>Escribe un mensaje para probar la señalización entre los nodos.</p>
+        </div>
+      </div>
+
+      <form id="messageForm" class="composer">
+        <button type="button" id="fileButton" class="attach-button" title="Enviar archivo" disabled>+</button>
+        <input id="messageInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="2000">
+        <button type="submit" class="send-button" aria-label="Enviar mensaje">➤</button>
+      </form>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

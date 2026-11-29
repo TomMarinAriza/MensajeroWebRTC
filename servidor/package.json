@@ -1,7 +1,7 @@
 {
   "name": "mensajero-senalizacion",
   "version": "0.1.0",
-  "description": "Servidor de señalización del mensajero WebRTC (primer avance, sin interfaz)",
+  "description": "Servidor de señalización e interfaz web del mensajero WebRTC",
   "main": "server.js",
   "type": "commonjs",
   "scripts": { "start": "node server.js" },

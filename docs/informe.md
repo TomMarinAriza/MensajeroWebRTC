@@ -5,7 +5,7 @@
 # Informe de investigación
 ## Mensajero WebRTC en contenedores Docker
 
-**Estudiante:** Tomás Marín Ariza · **Código:** 1031541121<br/>**Docente:** Felipe Gutiérrez Isaza · **Fecha:** 22 de noviembre de 2026
+**Estudiante:** Tomás Marín Ariza · **Código:** 1031541121<br/>**Docente:** Felipe Gutiérrez Isaza · **Fecha:** 23 de noviembre de 2026
 
 </div>
 

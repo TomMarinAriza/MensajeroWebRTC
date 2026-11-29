@@ -8,6 +8,7 @@ COPY package*.json ./
 RUN npm install --omit=dev
 # Copia el código del servidor
 COPY server.js ./
+COPY public ./public
 # Documenta el puerto interno (EXPOSE no lo publica al anfitrión)
 EXPOSE 8080
 # Corre como usuario sin privilegios

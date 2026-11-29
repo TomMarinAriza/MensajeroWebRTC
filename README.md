@@ -1,6 +1,6 @@
 # Mensajero WebRTC — Sistemas Distribuidos (UTP)
 
-**Estado: primer avance (fase 2), sin interfaz.** Dos contenedores Docker, cada uno con un servidor de señalización WebSocket, que se encuentran por nombre en una red bridge propia e intercambian mensajes de texto desde la consola.
+**Estado: interfaz web y chat por señalización implementados.** Dos contenedores Docker, cada uno con un servidor de señalización WebSocket y una interfaz de chat, que se encuentran por nombre en una red bridge propia.
 
 ## Requisitos
 
@@ -14,6 +14,7 @@ servidor/            Código del servidor de señalización + Dockerfile
   server.js
   package.json
   Dockerfile
+  public/            Interfaz web HTML, CSS y JavaScript
 scripts/cliente.js   Cliente de consola para pruebas
 docker-compose.yml   Dos nodos (nodo-a, nodo-b) en la red mensajero-net
 docs/uml/            Fuentes Mermaid (.mmd) y PNG de los diagramas UML

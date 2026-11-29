@@ -1,0 +1,25 @@
+@startuml secuencia_llamada
+title Inicio de videollamada (fase 3) - la señalización ya está lista
+actor "Navegador A" as NA
+participant "nodo-a" as A
+participant "nodo-b" as B
+actor "Navegador B" as NB
+NA -> NA : getUserMedia() + new RTCPeerConnection()
+NA -> NA : createOffer() / setLocalDescription(offer)
+NA -> A : {type:"offer", payload:SDP}
+A -> B : reenvía offer
+B -> NB : offer
+NB -> NB : setRemoteDescription(offer)\ncreateAnswer() / setLocalDescription(answer)
+NB -> B : {type:"answer", payload:SDP}
+B -> A : reenvía answer
+A -> NA : answer -> setRemoteDescription(answer)
+loop por cada candidato ICE
+  NA -> A : {type:"ice", payload:candidate}
+  A -> B : reenvía
+  B -> NB : addIceCandidate()
+  NB -> B : {type:"ice"}
+  B -> A : reenvía
+  A -> NA : addIceCandidate()
+end
+NA <-> NB : SRTP (audio/video) y SCTP/DTLS (DataChannel) directo entre pares
+@enduml

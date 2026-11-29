@@ -11,6 +11,8 @@
 
 const http = require('http');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer, WebSocket } = require('ws');
 
 const NOMBRE_NODO = process.env.NODE_NAME || 'nodo-local';
@@ -128,6 +130,31 @@ const servidor = http.createServer((req, res) => {
       const entregado = enviarAlPar(msg);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ id: msg.id, delivered: entregado }));
+    });
+    return;
+  }
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const ruta = new URL(req.url, 'http://x').pathname;
+    const relativa = ruta === '/' ? 'index.html' : ruta.replace(/^\/+/, '');
+    const segura = path.resolve(__dirname, 'public', relativa);
+    if (!segura.startsWith(path.resolve(__dirname, 'public') + path.sep) && segura !== path.resolve(__dirname, 'public', 'index.html')) {
+      res.writeHead(403);
+      return res.end('Acceso denegado\n');
+    }
+    fs.readFile(segura, (error, contenido) => {
+      if (error) {
+        res.writeHead(error.code === 'ENOENT' ? 404 : 500);
+        return res.end(error.code === 'ENOENT' ? 'Archivo no encontrado\n' : 'Error interno\n');
+      }
+      const tipos = {
+        '.html': 'text/html; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.js': 'text/javascript; charset=utf-8',
+        '.svg': 'image/svg+xml',
+        '.png': 'image/png',
+      };
+      res.writeHead(200, { 'Content-Type': tipos[path.extname(segura)] || 'application/octet-stream' });
+      res.end(req.method === 'HEAD' ? undefined : contenido);
     });
     return;
   }
