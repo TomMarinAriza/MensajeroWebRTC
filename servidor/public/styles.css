@@ -110,16 +110,18 @@ body {
 }
 .node-info strong { color: #5268e9; }
 
-.conversation { min-width: 0; display: grid; grid-template-rows: 82px 1fr 82px; }
+.conversation { min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
 .conversation-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 82px;
   padding: 18px 24px;
   border-bottom: 1px solid #edf0f5;
 }
 .eyebrow { color: #929bad; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
 .conversation-header h1 { margin: 4px 0 0; font-size: 18px; }
+.call-status { margin: 4px 0 0; color: #8993a5; font-size: 12px; }
 .call-actions { display: flex; gap: 8px; }
 .icon-button, .attach-button, .send-button {
   border: 0;
@@ -135,7 +137,52 @@ body {
   font-weight: 800;
 }
 .icon-button.call { color: white; background: #5268e9; }
+.icon-button.hangup { color: white; background: #d84b58; }
 .icon-button:disabled, .attach-button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+.video-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 12px;
+  min-height: 180px;
+  max-height: 300px;
+  padding: 14px 24px 0;
+  background: #fcfdff;
+}
+.video-stage[hidden], .incoming-call[hidden] { display: none; }
+.video-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 160px;
+  border-radius: 12px;
+  background: #172033;
+}
+.video-tile video { display: block; width: 100%; height: 100%; min-height: 160px; object-fit: cover; }
+.local-video-tile video { transform: scaleX(-1); }
+.video-tile span {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: white;
+  background: rgba(15, 23, 42, 0.65);
+  font-size: 11px;
+}
+.incoming-call {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  color: #33415c;
+  background: #edf0ff;
+  font-size: 13px;
+}
+.incoming-call button { padding: 8px 12px; border: 0; border-radius: 8px; color: white; cursor: pointer; }
+.accept-call { background: #239b62; }
+.reject-call { margin-left: 6px; background: #d84b58; }
 
 .messages {
   overflow-y: auto;
@@ -206,6 +253,8 @@ body {
   body { display: block; }
   .app-shell { width: 100%; height: 100vh; min-height: 500px; grid-template-columns: 1fr; border: 0; border-radius: 0; }
   .sidebar { display: none; }
-  .conversation { height: 100vh; }
+  .conversation { height: 100vh; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
   .message { max-width: 86%; }
+  .video-stage { grid-template-columns: minmax(0, 1fr) 110px; padding: 10px 12px 0; }
+  .conversation-header, .composer { padding-right: 12px; padding-left: 12px; }
 }

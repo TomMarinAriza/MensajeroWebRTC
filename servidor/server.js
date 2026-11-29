@@ -1,8 +1,7 @@
 // Servidor de señalización del mensajero WebRTC — Primer avance (sin interfaz)
 //
 // Cada nodo (contenedor) corre este mismo programa. Tiene dos rutas WebSocket:
-//   /cliente -> donde se conectan los usuarios locales (hoy wscat o scripts/cliente.js,
-//               en la fase 3 el navegador).
+//   /cliente -> donde se conectan los usuarios locales (navegadores o clientes de prueba).
 //   /par     -> donde se conecta el OTRO nodo para enviarle mensajes.
 //
 // Cada nodo abre una conexión SALIENTE hacia el otro nodo usando su NOMBRE de servicio
@@ -20,8 +19,7 @@ const PUERTO = parseInt(process.env.PORT || '8080', 10);
 const URL_PAR = process.env.PEER_URL || ''; // ej. ws://nodo-b:8080/par
 const REINTENTO_MS = 2000;
 
-// Tipos de mensaje admitidos. chat ya se usa; offer/answer/ice se usarán en la fase 3
-// para la videollamada (el servidor solo los reenvía, nunca los interpreta).
+// El servidor acepta chat y señalización WebRTC, pero solo retransmite sus contenidos.
 const TIPOS = new Set(['chat', 'offer', 'answer', 'ice', 'hangup', 'presence']);
 
 function log(...args) {

@@ -1,6 +1,6 @@
 # Mensajero WebRTC — Sistemas Distribuidos (UTP)
 
-**Estado: interfaz web y chat por señalización implementados.** Dos contenedores Docker, cada uno con un servidor de señalización WebSocket y una interfaz de chat, que se encuentran por nombre en una red bridge propia.
+**Estado: interfaz web, chat y videollamada WebRTC implementados.** Dos contenedores Docker, cada uno con señalización WebSocket y una interfaz web, se encuentran por nombre en una red bridge propia. El chat y la negociación de llamadas usan señalización entre nodos; audio y video se transmiten entre navegadores mediante WebRTC.
 
 ## Requisitos
 
@@ -39,43 +39,35 @@ docker compose down              # detener y borrar contenedores y red
 
 Entre contenedores, cada nodo se conecta al otro por `ws://nodo-a:8080/par` / `ws://nodo-b:8080/par` (nombre de servicio, resuelto por el DNS interno de Docker). La ruta `/par` no se usa desde el anfitrión.
 
-## Probar el avance
+## Probar chat y videollamada
 
-**1. Los dos nodos se ven por nombre**
-
-```bash
-docker compose exec nodo-a ping -c 2 nodo-b
-docker compose exec nodo-a wget -qO- http://nodo-b:8080/health
-curl localhost:8081/health    # "peerConnected": true
-```
-
-**2. Chat entre consolas** (dos terminales)
+**1. Arrancar los dos nodos**
 
 ```bash
-# Terminal 1 (usuario en nodo-a)
-wscat -c ws://localhost:8081/cliente
-> {"type":"chat","from":"ana","payload":{"text":"hola desde A"}}
-
-# Terminal 2 (usuario en nodo-b)
-wscat -c ws://localhost:8082/cliente
+docker compose up --build
 ```
 
-También se puede escribir texto plano en wscat; se envía como chat. Alternativa sin wscat:
+**2. Abrir dos navegadores** (o dos perfiles independientes)
+
+- Usuario A: <http://localhost:8081>
+- Usuario B: <http://localhost:8082>
+
+**3. Probar chat:** escribe en una ventana y confirma que aparece en la otra.
+
+**4. Probar llamada:** acepta el permiso de cámara y micrófono, pulsa el botón de llamada en uno de los navegadores y acepta la llamada entrante en el otro. Comprueba el video y audio en ambos sentidos; prueba silenciar, apagar la cámara y colgar.
+
+El navegador requiere un origen seguro para `getUserMedia`; `localhost` cumple ese requisito. Para abrir desde otros equipos hace falta servir la aplicación por HTTPS. La conexión usa STUN público para ayudar a encontrar rutas ICE; no hay servidor TURN configurado, así que ciertas redes restrictivas pueden impedir una conexión directa.
+
+Para revisar el estado de cada nodo:
 
 ```bash
-cd servidor && npm install && cd ..
-NODE_PATH=servidor/node_modules node scripts/cliente.js ws://localhost:8081/cliente ana
+curl localhost:8081/health
+curl localhost:8082/health
 ```
 
-**3. Enviar con curl**
+Ambas respuestas deben mostrar `"peerConnected": true`.
 
-```bash
-curl -X POST localhost:8082/send -d '{"text":"hola con curl desde B"}'
-```
-
-**4. Ver en los logs** las líneas `ENVIADO -> par` en un nodo y `RECIBIDO <- nodo-x` en el otro.
-
-**5. Reconexión:** `docker compose stop nodo-b` → nodo-a registra "Se perdió la conexión con el par" y reintenta cada 2 s; `docker compose start nodo-b` → se reconecta solo y entrega los mensajes que quedaron en cola.
+Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `docker compose start nodo-b`.
 
 ## Formato de los mensajes de señalización
 
@@ -91,9 +83,10 @@ curl -X POST localhost:8082/send -d '{"text":"hola con curl desde B"}'
 }
 ```
 
-`offer`, `answer` e `ice` ya son aceptados y reenviados; en la fase 3 llevarán el SDP y los candidatos ICE de la videollamada. El servidor nunca interpreta su contenido, solo lo retransmite.
+`offer`, `answer` e `ice` llevan la descripción SDP y los candidatos ICE de la llamada. El servidor no interpreta SDP ni transporta audio/video: solo retransmite los mensajes de señalización entre nodos.
 
 ## Problemas conocidos
 
-- Aún sin interfaz web ni HTTPS (fase 3). En la fase 3 se agrega un proxy HTTPS para que el navegador pueda usar cámara y micrófono fuera de `localhost`.
+- No se ha configurado un servidor TURN; la videollamada puede fallar en algunas redes con NAT o firewall restrictivos.
+- Fuera de `localhost`, el navegador requiere HTTPS para acceder a la cámara y el micrófono.
 - La cola de mensajes pendientes vive en memoria: si el nodo se reinicia se pierde.

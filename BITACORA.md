@@ -31,3 +31,10 @@
 - **Problema:** al intentar enviar un mensaje desde el navegador, el formulario fallaba con `ReferenceError: text is not defined`; el mensaje no se enviaba.
 - **Solución:** corregí el objeto enviado por WebSocket para usar la variable `texto` que contiene el mensaje escrito. Recargué la página y confirmé que el mensaje aparecía en el chat del nodo A y llegaba al navegador conectado al nodo B.
 - **Uso de IA:** utilicé asistencia de IA para localizar el error a partir de los eventos del navegador, corregir la referencia y comprobar el envío de extremo a extremo.
+
+## Sesión 6 — 2026-11-29 · 0.5 h
+- **Qué hice:** implementé la videollamada con `RTCPeerConnection`, intercambio de oferta/respuesta SDP y candidatos ICE por la señalización existente, vista previa local y video remoto. Añadí aceptar/rechazar llamadas, colgar, silenciar el micrófono, apagar la cámara y avisos ante errores de permisos o desconexiones.
+- **Problema:** la interfaz solo tenía controles de llamada desactivados y el servidor no tenía lógica de WebRTC; además, los eventos de medios pueden llegar antes de completar la negociación o después de colgar.
+- **Solución:** implementé el ciclo de llamada en el cliente, una cola de candidatos ICE hasta disponer de descripción remota, limpieza de pistas y estado al terminar, y un aviso de reproducción cuando el navegador bloquea el autoplay con audio.
+- **Validación:** probé dos navegadores conectados a los nodos locales con pistas sintéticas de audio y video. Ambos llegaron al estado WebRTC `connected` y recibieron pistas remotas activas; probé silenciar, apagar cámara y colgar, y confirmé el cierre en el otro navegador. También ejecuté `node --check`. No se probó con cámaras físicas ni desde redes externas; fuera de `localhost` se requiere HTTPS y puede hacer falta configurar TURN.
+- **Uso de IA:** utilicé asistencia de IA para implementar el intercambio WebRTC, depurar la negociación y verificar los estados y controles en los dos navegadores.

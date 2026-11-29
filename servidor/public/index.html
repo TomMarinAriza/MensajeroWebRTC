@@ -41,19 +41,42 @@
         <div>
           <span class="eyebrow">Conversación activa</span>
           <h1 id="conversationTitle">Usuario remoto</h1>
+          <p id="callStatus" class="call-status" role="status" aria-live="polite">Sin llamada</p>
         </div>
         <div class="call-actions" aria-label="Controles de llamada">
-          <button id="callButton" type="button" class="icon-button call" title="Iniciar llamada" disabled>
+          <button id="callButton" type="button" class="icon-button call" title="Iniciar llamada" aria-label="Iniciar llamada" disabled>
             <span aria-hidden="true">☎</span>
           </button>
-          <button id="muteButton" type="button" class="icon-button" title="Silenciar" disabled>
+          <button id="hangupButton" type="button" class="icon-button hangup" title="Colgar" aria-label="Colgar" disabled>
+            <span aria-hidden="true">✕</span>
+          </button>
+          <button id="muteButton" type="button" class="icon-button" title="Silenciar micrófono" aria-label="Silenciar micrófono" disabled>
             <span aria-hidden="true">MIC</span>
           </button>
-          <button id="cameraButton" type="button" class="icon-button" title="Desactivar cámara" disabled>
+          <button id="cameraButton" type="button" class="icon-button" title="Desactivar cámara" aria-label="Desactivar cámara" disabled>
             <span aria-hidden="true">CAM</span>
           </button>
         </div>
       </header>
+
+      <section id="videoStage" class="video-stage" aria-label="Videollamada" hidden>
+        <div class="video-tile remote-video-tile">
+          <video id="remoteVideo" autoplay playsinline controls></video>
+          <span>Usuario remoto</span>
+        </div>
+        <div class="video-tile local-video-tile">
+          <video id="localVideo" autoplay playsinline muted></video>
+          <span>Tú</span>
+        </div>
+      </section>
+
+      <div id="incomingCall" class="incoming-call" role="alert" hidden>
+        <span id="incomingCallText">Llamada entrante</span>
+        <div>
+          <button id="acceptCallButton" type="button" class="accept-call">Aceptar</button>
+          <button id="rejectCallButton" type="button" class="reject-call">Rechazar</button>
+        </div>
+      </div>
 
       <div id="messages" class="messages" aria-live="polite">
         <div class="empty-state">
