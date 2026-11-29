@@ -1,6 +1,6 @@
 # Mensajero WebRTC — Sistemas Distribuidos (UTP)
 
-**Estado: interfaz web, chat y videollamada WebRTC implementados.** Dos contenedores Docker, cada uno con señalización WebSocket y una interfaz web, se encuentran por nombre en una red bridge propia. El chat y la negociación de llamadas usan señalización entre nodos; audio y video se transmiten entre navegadores mediante WebRTC.
+**Estado: interfaz web, chat, videollamada WebRTC y transferencia de archivos implementados.** Dos contenedores Docker, cada uno con señalización WebSocket y una interfaz web, se encuentran por nombre en una red bridge propia. El chat y la negociación de llamadas/transferencias usan señalización entre nodos; audio, video y archivos se transmiten entre navegadores mediante WebRTC.
 
 ## Requisitos
 
@@ -39,7 +39,7 @@ docker compose down              # detener y borrar contenedores y red
 
 Entre contenedores, cada nodo se conecta al otro por `ws://nodo-a:8080/par` / `ws://nodo-b:8080/par` (nombre de servicio, resuelto por el DNS interno de Docker). La ruta `/par` no se usa desde el anfitrión.
 
-## Probar chat y videollamada
+## Probar chat, videollamada y transferencia de archivos
 
 **1. Arrancar los dos nodos**
 
@@ -55,6 +55,14 @@ docker compose up --build
 **3. Probar chat:** escribe en una ventana y confirma que aparece en la otra.
 
 **4. Probar llamada:** acepta el permiso de cámara y micrófono, pulsa el botón de llamada en uno de los navegadores y acepta la llamada entrante en el otro. Comprueba el video y audio en ambos sentidos; prueba silenciar, apagar la cámara y colgar.
+
+**5. Probar transferencia de archivos:** pulsa el botón de adjuntar en cualquiera de los navegadores, selecciona un archivo y espera a que el otro navegador muestre el progreso y el enlace de descarga. No es necesario iniciar una videollamada. Para verificar archivos grandes, crea uno de prueba de 20 MiB:
+
+```bash
+node -e "require('fs').writeFileSync('prueba-20mb.bin', Buffer.alloc(20 * 1024 * 1024))"
+```
+
+El navegador calcula SHA-256, transmite el archivo por un `RTCDataChannel` independiente en fragmentos de 16 KiB y limita el búfer para respetar el backpressure. El receptor verifica el tamaño y el hash antes de habilitar la descarga. Si se interrumpe la conexión durante la transferencia, ambos lados muestran el error y se descarta la recepción incompleta. El archivo de prueba queda local; elimínalo al terminar.
 
 El navegador requiere un origen seguro para `getUserMedia`; `localhost` cumple ese requisito. Para abrir desde otros equipos hace falta servir la aplicación por HTTPS. La conexión usa STUN público para ayudar a encontrar rutas ICE; no hay servidor TURN configurado, así que ciertas redes restrictivas pueden impedir una conexión directa.
 
@@ -74,7 +82,7 @@ Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `do
 ```json
 {
   "id": "uuid",
-  "type": "chat | offer | answer | ice | hangup | presence",
+  "type": "chat | offer | answer | ice | hangup | presence | file-offer | file-answer | file-ice | file-hangup",
   "from": "usuario que lo originó",
   "to": "destinatario (null = el otro extremo)",
   "origin": "nodo que lo recibió del cliente",
@@ -83,10 +91,10 @@ Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `do
 }
 ```
 
-`offer`, `answer` e `ice` llevan la descripción SDP y los candidatos ICE de la llamada. El servidor no interpreta SDP ni transporta audio/video: solo retransmite los mensajes de señalización entre nodos.
+`offer`, `answer` e `ice` llevan la descripción SDP y los candidatos ICE de la llamada; `file-offer`, `file-answer` y `file-ice` negocian el canal independiente de archivos. El servidor no interpreta SDP ni transporta audio, video o archivos: solo retransmite los mensajes de señalización entre nodos.
 
 ## Problemas conocidos
 
-- No se ha configurado un servidor TURN; la videollamada puede fallar en algunas redes con NAT o firewall restrictivos.
+- No se ha configurado un servidor TURN; la videollamada y la transferencia de archivos pueden fallar en algunas redes con NAT o firewall restrictivos.
 - Fuera de `localhost`, el navegador requiere HTTPS para acceder a la cámara y el micrófono.
 - La cola de mensajes pendientes vive en memoria: si el nodo se reinicia se pierde.

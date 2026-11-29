@@ -20,7 +20,10 @@ const URL_PAR = process.env.PEER_URL || ''; // ej. ws://nodo-b:8080/par
 const REINTENTO_MS = 2000;
 
 // El servidor acepta chat y señalización WebRTC, pero solo retransmite sus contenidos.
-const TIPOS = new Set(['chat', 'offer', 'answer', 'ice', 'hangup', 'presence']);
+const TIPOS = new Set([
+  'chat', 'offer', 'answer', 'ice', 'hangup', 'presence',
+  'file-offer', 'file-answer', 'file-ice', 'file-hangup',
+]);
 
 function log(...args) {
   console.log(`[${new Date().toISOString()}] [${NOMBRE_NODO}]`, ...args);

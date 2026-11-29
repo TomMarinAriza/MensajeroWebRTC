@@ -182,7 +182,7 @@ button:focus-visible, input:focus-visible {
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   background: #0f1729;
 }
 .conversation-header {
@@ -275,6 +275,7 @@ button:focus-visible, input:focus-visible {
 
 .video-stage {
   position: relative;
+  grid-row: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 190px;
   gap: 12px;
@@ -314,6 +315,7 @@ button:focus-visible, input:focus-visible {
 }
 .incoming-call {
   display: flex;
+  grid-row: 3;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -338,6 +340,7 @@ button:focus-visible, input:focus-visible {
 .reject-call:hover { background: #85414f; }
 
 .messages {
+  grid-row: 4;
   min-height: 0;
   overflow-y: auto;
   padding: 22px 26px;
@@ -388,7 +391,51 @@ button:focus-visible, input:focus-visible {
 .message-meta { display: block; margin-bottom: 4px; color: #aebbd0; font-size: 11px; }
 .message.mine .message-meta { color: #c4ceff; }
 
+.file-transfer-message {
+  display: grid;
+  gap: 9px;
+  width: min(100%, 440px);
+}
+.file-transfer-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: baseline;
+}
+.file-transfer-name {
+  overflow: hidden;
+  color: #edf3ff;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-transfer-size { color: #b7c5dc; font-size: 11px; }
+.file-transfer-status { color: #aebbd0; font-size: 12px; }
+.file-transfer-message.is-error .file-transfer-status { color: #ffb6bf; }
+.file-progress {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #10192b;
+}
+.file-progress::-webkit-progress-bar { border-radius: 999px; background: #10192b; }
+.file-progress::-webkit-progress-value { border-radius: 999px; background: var(--indigo); }
+.file-progress::-moz-progress-bar { border-radius: 999px; background: var(--indigo); }
+.file-download {
+  justify-self: start;
+  color: #aebaff;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.file-download:hover { color: #d7ddff; }
+
 .composer {
+  grid-row: 5;
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
@@ -454,7 +501,7 @@ button:focus-visible, input:focus-visible {
   .status::before { width: 7px; height: 7px; margin-right: 5px; }
   .node-info { grid-area: node; align-self: center; margin: 0; padding: 0; border: 0; font-size: 10px; }
 
-  .conversation { height: 100%; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+  .conversation { height: 100%; grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
   .conversation-header { display: grid; gap: 11px; min-height: 0; padding: 13px 14px; }
   .conversation-header h1 { font-size: 17px; }
   .call-actions { gap: 7px; }

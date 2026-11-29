@@ -87,7 +87,8 @@
       </div>
 
       <form id="messageForm" class="composer">
-        <button type="button" id="fileButton" class="attach-button" title="Enviar archivo" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input id="fileInput" type="file" hidden>
+        <button type="button" id="fileButton" class="attach-button" title="Enviar archivo" aria-label="Enviar archivo" aria-controls="fileInput" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <input id="messageInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="2000">
         <button type="submit" class="send-button" aria-label="Enviar mensaje"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
       </form>
