@@ -5,6 +5,8 @@ npm-debug.log*
 # Variables de entorno y secretos
 .env
 .env.*
+!.env.example
+/certs/
 
 # Sistema operativo y editores
 Thumbs.db

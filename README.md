@@ -15,6 +15,8 @@ servidor/            Código del servidor de señalización + Dockerfile
   package.json
   Dockerfile
   public/            Interfaz web HTML, CSS y JavaScript
+Caddyfile            Proxy HTTPS opcional para dispositivos de la LAN
+.env.example         Plantilla de configuración para HTTPS local
 scripts/cliente.js   Cliente de consola para pruebas
 docker-compose.yml   Dos nodos (nodo-a, nodo-b) en la red mensajero-net
 docs/uml/            Fuentes Mermaid (.mmd) y PNG de los diagramas UML
@@ -30,14 +32,58 @@ docker compose logs -f           # en otra terminal: logs de ambos nodos
 docker compose down              # detener y borrar contenedores y red
 ```
 
+El despliegue local publica los puertos 8081 y 8082 solo en `localhost`. Para permitir acceso desde otros dispositivos de la misma red, sigue la sección **Acceso desde otros dispositivos** y activa el perfil `lan`.
+
 ## Puertos
 
-| Servicio | Puerto interno | Puerto publicado en el anfitrión | Rutas |
+| Servicio | Puerto interno | Acceso desde el equipo anfitrión |
 |---|---|---|---|
-| nodo-a | 8080 | 8081 | `ws://localhost:8081/cliente`, `GET /health`, `POST /send` |
-| nodo-b | 8080 | 8082 | `ws://localhost:8082/cliente`, `GET /health`, `POST /send` |
+| nodo-a | 8080 | `http://localhost:8081` |
+| nodo-b | 8080 | `http://localhost:8082` |
+| Caddy (`lan`) → nodo-a | 8443 | `https://<IP-Wi-Fi>:8443` |
+| Caddy (`lan`) → nodo-b | 8444 | `https://<IP-Wi-Fi>:8444` |
 
 Entre contenedores, cada nodo se conecta al otro por `ws://nodo-a:8080/par` / `ws://nodo-b:8080/par` (nombre de servicio, resuelto por el DNS interno de Docker). La ruta `/par` no se usa desde el anfitrión.
+
+## Acceso desde otros dispositivos
+
+El acceso a cámara y micrófono requiere un origen HTTPS confiable. El perfil opcional `lan` añade Caddy con una autoridad certificadora local y conserva su raíz en un volumen de Docker.
+
+1. En el equipo anfitrión, ejecuta `ipconfig` y busca la IPv4 del adaptador **Wi-Fi**. No uses `localhost`, la dirección de WSL ni la de una VPN.
+2. Copia `.env.example` como `.env` si aún no existe y cambia `LAN_IP` por esa IPv4. En PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+
+   En este equipo se usa `192.168.20.25`; si cambia la dirección del router, actualiza `.env`.
+3. Desde la raíz del proyecto, inicia los nodos y el proxy HTTPS:
+
+   ```powershell
+   docker compose --profile lan up --build -d
+   ```
+
+4. Exporta el certificado raíz público de Caddy:
+
+   ```powershell
+   New-Item -ItemType Directory -Force .\certs | Out-Null
+   docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .\certs\mensajero-lan-root.crt
+   ```
+
+   Si todavía no existe, abre una de las direcciones HTTPS y repite la copia. No exportes ni compartas la clave privada de la autoridad certificadora; permanece dentro del volumen `caddy-data`.
+5. Confía en `certs\mensajero-lan-root.crt` en el equipo anfitrión y en cada tablet o celular de prueba. En Windows, puedes añadirlo al almacén de certificados de tu usuario desde PowerShell:
+
+   ```powershell
+   certutil -user -addstore Root .\certs\mensajero-lan-root.crt
+   ```
+
+   Cierra y vuelve a abrir el navegador después de instalarlo. En Android, instala el archivo como certificado de CA según la versión del sistema. En iOS/iPadOS, después de instalar el perfil, activa la confianza completa en **Configuración → General → Información → Ajustes de confianza de certificados**. Comparte únicamente el `.crt`; nunca exportes ni compartas la clave privada de la autoridad certificadora.
+6. Desde cada dispositivo conectado a la misma Wi-Fi, abre:
+   - Nodo A: `https://<IP-Wi-Fi>:8443`
+   - Nodo B: `https://<IP-Wi-Fi>:8444`
+
+Si un dispositivo no puede abrir la página, permite los puertos TCP 8443 y 8444 en el Firewall de Windows para redes privadas. Si las páginas abren pero la llamada no conecta, revisa que la Wi-Fi no tenga aislamiento entre clientes y que la VPN permita acceso a la red local. El servidor TURN sigue sin configurarse, por lo que redes restrictivas pueden impedir WebRTC aunque el sitio cargue.
 
 ## Probar chat, videollamada y transferencia de archivos
 

@@ -1,0 +1,13 @@
+{
+	default_sni {$LAN_IP}
+}
+
+{$LAN_IP}:8443 {
+	tls internal
+	reverse_proxy nodo-a:8080
+}
+
+{$LAN_IP}:8444 {
+	tls internal
+	reverse_proxy nodo-b:8080
+}

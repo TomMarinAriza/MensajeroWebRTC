@@ -52,3 +52,17 @@
 - **Solución:** añadí un mensaje de perfil a la señalización y el almacenamiento del último perfil recibido en cada nodo, para entregarlo a los navegadores que se conectan después. El nombre también se vuelve a anunciar cuando cambia.
 - **Validación:** probé dos nodos con los nombres «Tomas» y «Angie»; cada lado mostró correctamente el nombre del otro, incluso al conectar uno de los navegadores más tarde. Pasaron `node --check`, `git diff --check` y la revisión de errores del editor.
 - **Uso de IA:** utilicé asistencia de IA para implementar el intercambio de perfiles, detectar la condición de carrera y probar el flujo entre dos nodos.
+
+## Sesión 9 — 2026-11-29 · duración no registrada
+- **Qué hice:** reconstruí y levanté los dos servicios de Docker Compose con los cambios recientes de intercambio de nombres.
+- **Problema:** la imagen anterior del servidor rechazaba el mensaje `profile`. Al intentar iniciar Compose, el puerto anfitrión 8082 también estaba ocupado por otro proceso `node server.js` iniciado desde la terminal de VS Code.
+- **Solución:** se detuvo ese proceso desde su terminal y se inició Compose con reconstrucción (`docker compose up --build -d`), para que ambos contenedores incluyeran la versión actual del servidor.
+- **Validación:** `nodo-a` y `nodo-b` quedaron activos; los endpoints `/health` informaron `peerConnected: true` en ambos y un navegador conectado a cada nodo.
+- **Uso de IA:** utilicé asistencia de IA para identificar el proceso que ocupaba el puerto, explicar el error de la imagen anterior y verificar el estado de los contenedores.
+
+## Sesión 10 — 2026-11-29 · duración no registrada
+- **Qué hice:** configuré Caddy para publicar los dos nodos por HTTPS en la red local y documenté cómo exportar y confiar la CA local en los dispositivos.
+- **Problema:** Caddy necesitaba resolver las solicitudes TLS dirigidas a una IP sin SNI; además, los navegadores no confían automáticamente en la CA privada.
+- **Solución:** añadí `default_sni` a la configuración y reinicié Caddy. Documenté la instalación de la raíz pública en Windows, Android e iOS/iPadOS; la clave privada permanece dentro del volumen Docker.
+- **Validación:** la configuración de Caddy pasó `caddy validate`. Con la raíz CA proporcionada explícitamente, HTTPS respondió correctamente en los puertos 8443 y 8444; también se verificó un intercambio de perfiles por WebSocket seguro entre ambos nodos. El navegador aún mostró `ERR_CERT_AUTHORITY_INVALID` porque la raíz no se ha instalado en su almacén de confianza; `curl.exe` también reportó estado de revocación desconocido. Falta instalar y confiar la raíz en dispositivos físicos y probar allí cámara, llamada y transferencia.
+- **Uso de IA:** utilicé asistencia de IA para configurar y validar el proxy HTTPS, probar la señalización WSS y documentar la instalación de la CA.

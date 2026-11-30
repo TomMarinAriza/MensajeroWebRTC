@@ -10,7 +10,7 @@ services:
       PORT: "8080"
       PEER_URL: ws://nodo-b:8080/par
     ports:
-      - "8081:8080"   # anfitrión:contenedor  (publicar)
+      - "127.0.0.1:8081:8080"
     networks:
       - mensajero-net
     restart: unless-stopped
@@ -24,11 +24,34 @@ services:
       PORT: "8080"
       PEER_URL: ws://nodo-a:8080/par
     ports:
-      - "8082:8080"
+      - "127.0.0.1:8082:8080"
     networks:
       - mensajero-net
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["lan"]
+    environment:
+      LAN_IP: ${LAN_IP:-127.0.0.1}
+    ports:
+      - "8443:8443"
+      - "8444:8444"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - mensajero-net
+    depends_on:
+      - nodo-a
+      - nodo-b
     restart: unless-stopped
 
 networks:
   mensajero-net:
     driver: bridge
+
+volumes:
+  caddy-data:
+  caddy-config:
