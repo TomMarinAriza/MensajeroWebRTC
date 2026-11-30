@@ -3,6 +3,8 @@ const messageForm = document.querySelector('#messageForm');
 const messageInput = document.querySelector('#messageInput');
 const userName = document.querySelector('#userName');
 const peerStatus = document.querySelector('#peerStatus');
+const peerAvatar = document.querySelector('#peerAvatar');
+const peerName = document.querySelector('#peerName');
 const nodeName = document.querySelector('#nodeName');
 const conversationTitle = document.querySelector('#conversationTitle');
 const callStatus = document.querySelector('#callStatus');
@@ -13,6 +15,7 @@ const cameraButton = document.querySelector('#cameraButton');
 const videoStage = document.querySelector('#videoStage');
 const localVideo = document.querySelector('#localVideo');
 const remoteVideo = document.querySelector('#remoteVideo');
+const remoteVideoName = document.querySelector('#remoteVideoName');
 const incomingCall = document.querySelector('#incomingCall');
 const incomingCallText = document.querySelector('#incomingCallText');
 const acceptCallButton = document.querySelector('#acceptCallButton');
@@ -33,6 +36,7 @@ let disconnectTimer = null;
 let fileTransfer = null;
 let pendingFileIceCandidates = [];
 let fileDisconnectTimer = null;
+let remoteUserName = 'Usuario remoto';
 
 const FILE_CHUNK_SIZE = 16 * 1024;
 const FILE_BUFFERED_AMOUNT_LIMIT = 256 * 1024;
@@ -83,6 +87,26 @@ function enviarSenal(type, payload = {}) {
     type,
     from: userName.value.trim() || 'Usuario',
     payload,
+  }));
+}
+
+function actualizarNombreRemoto(nombre) {
+  if (typeof nombre !== 'string') return;
+  const nombreLimpio = Array.from(nombre.trim()).slice(0, 30).join('');
+  if (!nombreLimpio) return;
+
+  remoteUserName = nombreLimpio;
+  peerName.textContent = nombreLimpio;
+  conversationTitle.textContent = nombreLimpio;
+  remoteVideoName.textContent = nombreLimpio;
+  peerAvatar.textContent = Array.from(nombreLimpio)[0].toLocaleUpperCase();
+}
+
+function publicarPerfil() {
+  if (socket.readyState !== WebSocket.OPEN || !peerConnected) return;
+  socket.send(JSON.stringify({
+    type: 'profile',
+    from: userName.value.trim() || 'Usuario',
   }));
 }
 
@@ -706,7 +730,7 @@ async function procesarSenal(mensaje) {
       return;
     }
     incomingOffer = payload.description;
-    incomingCallText.textContent = `${mensaje.from || 'Usuario remoto'} te está llamando`;
+    incomingCallText.textContent = `${mensaje.from || remoteUserName} te está llamando`;
     incomingCall.hidden = false;
     mostrarEstadoLlamada('Llamada entrante');
     actualizarControles();
@@ -745,6 +769,10 @@ socket.addEventListener('message', (evento) => {
     return;
   }
 
+  if (mensaje.type !== 'presence' && mensaje.type !== 'ack' && mensaje.type !== 'error') {
+    actualizarNombreRemoto(mensaje.from);
+  }
+
   if (mensaje.type === 'chat') {
     agregarMensaje(mensaje.payload?.text || '', mensaje.from || mensaje.origin);
   } else if (mensaje.type === 'presence') {
@@ -757,6 +785,7 @@ socket.addEventListener('message', (evento) => {
     if (!peerConnected && (peerConnection || incomingOffer)) {
       finalizarLlamada({ mensaje: 'El otro nodo se desconectó.' });
     }
+    if (peerConnected) publicarPerfil();
     actualizarControles();
   } else if (mensaje.type === 'ack') {
     // El mensaje local ya se añadió al enviarlo.
@@ -841,8 +870,8 @@ messageForm.addEventListener('submit', (evento) => {
 
 userName.addEventListener('change', () => {
   const nombre = userName.value.trim();
-  conversationTitle.textContent = 'Usuario remoto';
   if (nombre) document.title = `${nombre} — Mensajero WebRTC UTP`;
+  publicarPerfil();
 });
 
 fetch('/health')

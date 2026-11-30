@@ -38,3 +38,17 @@
 - **Solución:** implementé el ciclo de llamada en el cliente, una cola de candidatos ICE hasta disponer de descripción remota, limpieza de pistas y estado al terminar, y un aviso de reproducción cuando el navegador bloquea el autoplay con audio.
 - **Validación:** probé dos navegadores conectados a los nodos locales con pistas sintéticas de audio y video. Ambos llegaron al estado WebRTC `connected` y recibieron pistas remotas activas; probé silenciar, apagar cámara y colgar, y confirmé el cierre en el otro navegador. También ejecuté `node --check`. Después, el usuario probó la llamada con cámara y micrófono reales en Opera GX y Firefox: informó que inicialmente solo Opera GX activaba los medios y luego confirmó que la prueba también funcionó en Firefox. No se probó desde redes externas; fuera de `localhost` se requiere HTTPS y puede hacer falta configurar TURN.
 - **Uso de IA:** utilicé asistencia de IA para implementar el intercambio WebRTC, depurar la negociación y verificar los estados y controles en los dos navegadores.
+
+## Sesión 7 — 2026-11-29 · duración no registrada
+- **Qué hice:** implementé la transferencia de archivos entre navegadores con un `RTCDataChannel` independiente de la videollamada. Añadí fragmentación, control de flujo, progreso, verificación SHA-256 y enlace de descarga; el servidor solo retransmite la señalización.
+- **Problema:** una prueba automatizada inicial intentó crear el archivo desde un contexto donde `Buffer` no estaba disponible. Además, el navegador automatizado no confirmó el evento de descarga a disco.
+- **Solución:** preparé los archivos de prueba fuera del navegador y los seleccioné desde la página. Verifiqué el enlace `blob:` comprobando tamaño y SHA-256; queda sin confirmar el guardado manual en disco.
+- **Validación:** transferí un archivo de 20 MiB y comprobé que el hash recibido coincidía con el original. También pasaron transferencias de un archivo vacío y uno pequeño. No se probó una interrupción deliberada durante el envío. Sin un servidor TURN, la conexión aún puede fallar en redes restrictivas.
+- **Uso de IA:** utilicé asistencia de IA para implementar el canal de datos, diagnosticar el problema de la automatización y comprobar transferencias de distintos tamaños.
+
+## Sesión 8 — 2026-11-29 · duración no registrada
+- **Qué hice:** añadí el anuncio del nombre elegido por cada usuario para mostrarlo en la tarjeta del contacto, el encabezado del chat, el avatar y la etiqueta del video remoto.
+- **Problema:** la interfaz mantenía el texto genérico «Usuario remoto» porque el nombre del otro navegador no se anunciaba al conectarse. En una primera prueba, el navegador que se conectó más tarde no recibió el perfil que el otro nodo ya había enviado.
+- **Solución:** añadí un mensaje de perfil a la señalización y el almacenamiento del último perfil recibido en cada nodo, para entregarlo a los navegadores que se conectan después. El nombre también se vuelve a anunciar cuando cambia.
+- **Validación:** probé dos nodos con los nombres «Tomas» y «Angie»; cada lado mostró correctamente el nombre del otro, incluso al conectar uno de los navegadores más tarde. Pasaron `node --check`, `git diff --check` y la revisión de errores del editor.
+- **Uso de IA:** utilicé asistencia de IA para implementar el intercambio de perfiles, detectar la condición de carrera y probar el flujo entre dos nodos.

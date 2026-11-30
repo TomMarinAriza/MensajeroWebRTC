@@ -23,9 +23,9 @@
       </section>
 
       <section class="peer-card">
-        <div class="peer-avatar">P</div>
+        <div id="peerAvatar" class="peer-avatar">P</div>
         <div>
-          <strong>Usuario remoto</strong>
+          <strong id="peerName">Usuario remoto</strong>
           <span id="peerStatus" class="status offline">Desconectado</span>
         </div>
       </section>
@@ -62,7 +62,7 @@
       <section id="videoStage" class="video-stage" aria-label="Videollamada" hidden>
         <div class="video-tile remote-video-tile">
           <video id="remoteVideo" autoplay playsinline controls></video>
-          <span>Usuario remoto</span>
+          <span id="remoteVideoName">Usuario remoto</span>
         </div>
         <div class="video-tile local-video-tile">
           <video id="localVideo" autoplay playsinline muted></video>

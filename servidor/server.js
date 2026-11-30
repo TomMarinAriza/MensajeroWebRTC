@@ -19,9 +19,9 @@ const PUERTO = parseInt(process.env.PORT || '8080', 10);
 const URL_PAR = process.env.PEER_URL || ''; // ej. ws://nodo-b:8080/par
 const REINTENTO_MS = 2000;
 
-// El servidor acepta chat y señalización WebRTC, pero solo retransmite sus contenidos.
+// El servidor acepta perfiles, chat y señalización WebRTC, pero solo retransmite sus contenidos.
 const TIPOS = new Set([
-  'chat', 'offer', 'answer', 'ice', 'hangup', 'presence',
+  'profile', 'chat', 'offer', 'answer', 'ice', 'hangup', 'presence',
   'file-offer', 'file-answer', 'file-ice', 'file-hangup',
 ]);
 
@@ -52,6 +52,7 @@ function enviarAClientes(msg) {
 // ---------- Conexión saliente hacia el otro nodo ----------
 let socketPar = null;
 let parConectado = false;
+let perfilPar = null;
 const pendientes = []; // mensajes que esperan a que el par esté disponible
 
 function conectarAlPar() {
@@ -75,6 +76,7 @@ function conectarAlPar() {
       enviarAClientes(crearMensaje('presence', { payload: { peer: 'offline' } }));
     }
     parConectado = false;
+    perfilPar = null;
     setTimeout(conectarAlPar, REINTENTO_MS); // reconexión automática
   });
 
@@ -177,6 +179,7 @@ wssClientes.on('connection', (ws) => {
   clientes.add(ws);
   log(`Cliente local conectado (total: ${clientes.size})`);
   ws.send(JSON.stringify(crearMensaje('presence', { payload: { peer: parConectado ? 'online' : 'offline' } })));
+  if (perfilPar) ws.send(JSON.stringify(perfilPar));
   ws.on('message', (datos) => procesarDeCliente(datos, ws));
   ws.on('close', () => {
     clientes.delete(ws);
@@ -191,6 +194,7 @@ wssPar.on('connection', (ws, req) => {
     let msg;
     try { msg = JSON.parse(datos); } catch { return log('Mensaje del par inválido, descartado'); }
     log(`RECIBIDO  <- ${msg.origin} | ${msg.type} | ${JSON.stringify(msg.payload)}`);
+    if (msg.type === 'profile') perfilPar = msg;
     enviarAClientes(msg); // se entrega a los usuarios conectados a este nodo
   });
   ws.on('close', () => log(`El nodo ${quien} cerró su conexión a /par`));

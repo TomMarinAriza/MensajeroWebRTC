@@ -82,7 +82,7 @@ Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `do
 ```json
 {
   "id": "uuid",
-  "type": "chat | offer | answer | ice | hangup | presence | file-offer | file-answer | file-ice | file-hangup",
+  "type": "profile | chat | offer | answer | ice | hangup | presence | file-offer | file-answer | file-ice | file-hangup",
   "from": "usuario que lo originó",
   "to": "destinatario (null = el otro extremo)",
   "origin": "nodo que lo recibió del cliente",
@@ -91,7 +91,7 @@ Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `do
 }
 ```
 
-`offer`, `answer` e `ice` llevan la descripción SDP y los candidatos ICE de la llamada; `file-offer`, `file-answer` y `file-ice` negocian el canal independiente de archivos. El servidor no interpreta SDP ni transporta audio, video o archivos: solo retransmite los mensajes de señalización entre nodos.
+`profile` anuncia el nombre elegido por el usuario para identificarlo en el otro nodo. `offer`, `answer` e `ice` llevan la descripción SDP y los candidatos ICE de la llamada; `file-offer`, `file-answer` y `file-ice` negocian el canal independiente de archivos. El servidor no interpreta SDP ni transporta audio, video o archivos: solo retransmite los mensajes de señalización entre nodos.
 
 ## Problemas conocidos
 
