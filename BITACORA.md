@@ -80,3 +80,8 @@
 - **Solución:** usé IDs de participante y un iniciador determinista por pareja para evitar ofertas simultáneas. El servidor mantiene el roster en el nodo propietario y retransmite snapshots, señales dirigidas y el control de pantalla al otro nodo.
 - **Validación:** pasaron `node --check` para cliente y servidor, `git diff --check` y `docker compose config` con y sin el perfil LAN. Una prueba automatizada con cuatro clientes WebSocket confirmó roster de cuatro, entrega de señal dirigida, un único ganador de dos solicitudes simultáneas de pantalla y roster de tres tras una salida. Probé en navegador la creación de sala con una pista de video sintética y revisé la interfaz en escritorio y ancho móvil. **Pendiente:** demostrar audio/video y pantalla reales entre cuatro navegadores/dispositivos, repartidos entre ambos nodos; la prueba automatizada no reemplaza esa sustentación.
 - **Uso de IA:** utilicé asistencia de IA para implementar la coordinación de salas y la malla, verificar el protocolo y actualizar las instrucciones de prueba y el guion.
+
+## Sesión 13 — 2026-11-30 · duración no registrada
+- **Qué hice:** preparé manuales de apoyo con los comandos para ejecutar y probar el proyecto, además del guion para la demostración en video. Añadí el enlace del video a la sección correspondiente del README: https://youtu.be/MzT-kvnQ7EY.
+- **Validación:** comprobé la videollamada grupal con cuatro participantes. El video de demostración quedó enlazado desde el README.
+- **Uso de IA:** utilicé asistencia de IA para organizar y redactar los materiales de apoyo y dar formato al enlace del video en el README.

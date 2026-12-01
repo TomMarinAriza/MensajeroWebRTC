@@ -162,3 +162,7 @@ En una sala, `room-signal` incluye el ID del participante de destino y el tipo d
 - Fuera de `localhost`, el navegador requiere HTTPS para acceder a la cámara y el micrófono.
 - La disponibilidad de compartir pantalla depende del navegador y del sistema operativo; algunos navegadores móviles no ofrecen `getDisplayMedia`. Solo un participante puede compartir pantalla a la vez.
 - La cola de mensajes pendientes vive en memoria: si el nodo se reinicia se pierde.
+  
+# Video
+
+[Ver el video de demostración en YouTube](https://youtu.be/MzT-kvnQ7EY)
