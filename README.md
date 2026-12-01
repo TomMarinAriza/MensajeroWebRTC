@@ -20,7 +20,8 @@ Caddyfile            Proxy HTTPS opcional para dispositivos de la LAN
 scripts/cliente.js   Cliente de consola para pruebas
 docker-compose.yml   Dos nodos (nodo-a, nodo-b) en la red mensajero-net
 docs/uml/            Fuentes Mermaid (.mmd) y PNG de los diagramas UML
-docs/informe.pdf     Informe de investigación (fuente: docs/informe.md)
+docs/Informe_Mensajero_WebRTC.pdf               Informe de investigación y arquitectura
+docs/Documento_Consolidado_Mensajero_WebRTC.pdf Documento final (manual técnico, manual de usuario y explicación)
 BITACORA.md          Bitácora de sesiones
 ```
 
@@ -46,6 +47,8 @@ El despliegue local publica los puertos 8081 y 8082 solo en `localhost`. Para pe
 Entre contenedores, cada nodo se conecta al otro por `ws://nodo-a:8080/par` / `ws://nodo-b:8080/par` (nombre de servicio, resuelto por el DNS interno de Docker). La ruta `/par` no se usa desde el anfitrión.
 
 ## Acceso desde otros dispositivos
+
+**Estado:** configurado y probado en el equipo anfitrión; no se alcanzó a validar en celulares y tabletas (falta instalar el certificado raíz en esos dispositivos).
 
 El acceso a cámara y micrófono requiere un origen HTTPS confiable. El perfil opcional `lan` añade Caddy con una autoridad certificadora local y conserva su raíz en un volumen de Docker.
 
