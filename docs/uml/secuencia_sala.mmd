@@ -1,0 +1,35 @@
+sequenceDiagram
+  autonumber
+  actor A as Participante A (en nodo-a)
+  participant NA as nodo-a (dueño de la sala)
+  participant NB as nodo-b
+  actor N as Participante nuevo N (en nodo-b)
+  Note over A,NA: A creó la sala "nodo-a-3F9A1C" (el prefijo identifica al nodo dueño)
+  N->>N: getUserMedia() (audio y video 640×360 a 20 fps)
+  N->>NB: room-join {roomId: "nodo-a-3F9A1C"}
+  NB->>NB: valida el código y deduce el dueño por el prefijo
+  NB->>NA: room-internal {join, participante: {id, nombre, nodo: "nodo-b"}}
+  NA->>NA: agrega a N al roster (máximo 8)
+  NA->>A: room-state {roster: [A, N], screenSharerId}
+  NA->>NB: room-internal {snapshot}
+  NB->>N: room-state {roster: [A, N]}
+  Note over A,N: cada uno reconcilia: crea una RTCPeerConnection por cada otro participante
+  A->>A: limita bitrate (setParameters) · el id de A es menor, así que A ofrece
+  A->>NA: room-signal {to: N, offer}
+  NA->>NB: room-internal {deliver}
+  NB->>N: room-signal {from: A, offer}
+  N->>N: setRemoteDescription · createAnswer
+  N->>NB: room-signal {to: A, answer}
+  NB->>NA: room-internal {signal}
+  NA->>A: room-signal {from: N, answer}
+  par candidatos ICE dirigidos
+    A->>NA: room-signal {to: N, ice}
+    NA->>NB: room-internal
+    NB->>N: ice → addIceCandidate
+  and
+    N->>NB: room-signal {to: A, ice}
+    NB->>NA: room-internal
+    NA->>A: ice → addIceCandidate
+  end
+  A<<->>N: DTLS-SRTP directo (el video no pasa por los nodos)
+  Note over A,N: con k participantes ya en la sala, N repite los pasos con cada uno (malla: k conexiones)

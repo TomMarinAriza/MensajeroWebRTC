@@ -1,14 +1,22 @@
 stateDiagram-v2
-  [*] --> Desconectado
-  Desconectado --> EnLinea: WebSocket abierto y par "online"
-  EnLinea --> Llamando: clic en Llamar (envía offer)
-  EnLinea --> Sonando: llega offer
-  Llamando --> Conectando: llega answer
-  Sonando --> Conectando: usuario acepta (envía answer)
-  Conectando --> EnLlamada: iceConnectionState = connected
-  Conectando --> EnLinea: falla ICE / timeout
-  EnLlamada --> EnLinea: Colgar (hangup)
-  EnLlamada --> Reconectando: iceConnectionState = disconnected
-  Reconectando --> EnLlamada: se recupera
-  Reconectando --> EnLinea: failed
-  EnLinea --> Desconectado: par "offline"
+  [*] --> SinConexion
+  SinConexion --> Conectado: WebSocket abierto
+  Conectado --> ParEnLinea: presence online
+  ParEnLinea --> Conectado: presence offline
+  state ParEnLinea {
+    [*] --> Libre
+    Libre --> Llamando: Llamar (envía offer)
+    Libre --> Sonando: llega offer
+    Sonando --> Libre: Rechazar (hangup)
+    Llamando --> ConectandoLlamada: llega answer
+    Sonando --> ConectandoLlamada: Aceptar (envía answer)
+    ConectandoLlamada --> EnLlamada: ICE connected
+    EnLlamada --> Inestable: ICE disconnected
+    Inestable --> EnLlamada: se recupera
+    Inestable --> Libre: 5 s sin recuperar
+    EnLlamada --> Libre: Colgar / hangup / failed
+    Libre --> EnSala: Crear sala o Unirse (room-state)
+    EnSala --> Libre: Salir / room-left
+  }
+  Conectado --> SinConexion: se cierra el WebSocket
+  ParEnLinea --> SinConexion: se cierra el WebSocket

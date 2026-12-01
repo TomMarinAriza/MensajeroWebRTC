@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor P as Participante que comparte
+  participant NP as Su nodo
+  participant D as Nodo dueño de la sala
+  actor O as Otros participantes
+  P->>P: clic · getDisplayMedia({video: true, audio: false})
+  P->>NP: room-share-start {roomId, requestId}
+  alt P está en el nodo dueño
+    NP->>NP: procesa la solicitud directamente
+  else P está en el otro nodo
+    NP->>D: room-internal {share-start, participantId, requestId}
+  end
+  D->>D: ¿screenSharerId libre o es P?
+  alt concedido
+    D->>D: screenSharerId = P
+    D-->>O: room-state {screenSharerId: P}
+    D-->>P: room-share-response {granted: true}
+    loop cada RTCPeerConnection de P
+      P->>P: videoSender.replaceTrack(pista de pantalla)
+    end
+    O->>O: mosaico de P a ancho completo · «comparte pantalla» · botón deshabilitado
+  else otro ya comparte
+    D-->>P: room-share-response {granted: false}
+    P->>P: detiene la captura · aviso «Otra persona ya está compartiendo»
+  end
+  Note over P: clic en dejar de compartir o evento ended de la pista
+  loop cada RTCPeerConnection de P
+    P->>P: replaceTrack(pista de cámara)
+  end
+  P->>NP: room-share-stop
+  NP->>D: room-internal {share-stop} (si no es el dueño)
+  D->>D: screenSharerId = null
+  D-->>O: room-state {screenSharerId: null}

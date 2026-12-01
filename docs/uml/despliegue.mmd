@@ -1,19 +1,23 @@
-flowchart LR
+flowchart TB
+  DEV["«device» Tablets y celulares de la Wi-Fi<br/>navegadores con la CA local instalada<br/>(configurado, sin validar)"]
   subgraph HOST["«device» Equipo anfitrión (Windows + Docker Desktop / WSL2)"]
-    subgraph NAVS["Navegadores (captura de medios aquí)"]
-      direction TB
-      BA["«execution env» Navegador A<br/>cámara y micrófono"]
-      BB["«execution env» Navegador B<br/>cámara y micrófono"]
+    subgraph NAVS["Navegadores del anfitrión (captura de medios aquí)"]
+      N1["«execution env»<br/>Navegador 1<br/>cámara, micrófono, pantalla"]
+      N2["«execution env»<br/>Navegador 2"]
+      N1 <== "SRTP y SCTP/DTLS · UDP<br/>efímeros (ICE)" ==> N2
     end
-    subgraph DOCKER["«execution env» Docker Engine — red bridge mensajero-net"]
-      PX["«container» proxy (Caddy)<br/>:8443 / :8444 (fase 3)"]
-      NA["«container» nodo-a<br/>Node 22 + server.js :8080"]
-      NB["«container» nodo-b<br/>Node 22 + server.js :8080"]
+    subgraph DOCKER["«execution env» Docker Engine · red bridge mensajero-net"]
+      CAD["«container» caddy (perfil lan)<br/>tls internal · :8443 y :8444"]
+      NA["«container» nodo-a<br/>Node 22 + server.js :8080<br/>publicado en 127.0.0.1:8081"]
+      NB["«container» nodo-b<br/>Node 22 + server.js :8080<br/>publicado en 127.0.0.1:8082"]
+      CAD -- "HTTP + WS :8080" --> NA
+      CAD -- "HTTP + WS :8080" --> NB
+      NA <-- "WebSocket ws://nodo-b:8080/par<br/>(DNS interno de Docker)" --> NB
     end
+    N1 -- "HTTP + WS :8081" --> NA
+    N2 -- "HTTP + WS :8082" --> NB
   end
-  BA -- "HTTPS + WSS :8443<br/>(fase 2: WS :8081)" --> PX
-  BB -- "HTTPS + WSS :8444<br/>(fase 2: WS :8082)" --> PX
-  PX -- "HTTP/WS :8080" --> NA
-  PX -- "HTTP/WS :8080" --> NB
-  NA <-- "WebSocket ws://nodo-b:8080/par<br/>(DNS interno de Docker)" --> NB
-  BA <== "SRTP + SCTP/DTLS<br/>UDP efímeros (ICE)" ==> BB
+  DEV -. "HTTPS + WSS :8443 / :8444" .-> CAD
+  DEV <-. "SRTP / DTLS · UDP (ICE)" .-> N1
+  STUN["«node» STUN público<br/>stun.l.google.com:19302 (UDP)"]
+  HOST -. "binding STUN · UDP 19302" .-> STUN

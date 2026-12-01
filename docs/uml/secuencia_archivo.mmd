@@ -1,25 +1,42 @@
 sequenceDiagram
   autonumber
   actor E as Emisor
-  participant DC as RTCDataChannel "archivos" (confiable, ordenado)
+  participant NA as nodo-a
+  participant NB as nodo-b
   actor R as Receptor
-  E->>E: lee File, calcula SHA-256 (SubtleCrypto)
-  E->>DC: {tipo:"meta", id, nombre, tamaño, mime, sha256}
-  DC->>R: meta → reserva lista de fragmentos y muestra barra
-  loop hasta enviar todos los fragmentos de 16 KiB
-    alt bufferedAmount < umbral (1 MiB)
-      E->>DC: send(fragmento ArrayBuffer)
-      DC->>R: fragmento → actualiza progreso
-    else búfer lleno
-      E->>E: espera evento bufferedamountlow
+  E->>E: elige archivo · new RTCPeerConnection propia
+  E->>E: createDataChannel('file-transfer', {ordered: true})
+  E->>E: createOffer · setLocalDescription
+  E->>NA: file-offer {transferId, description}
+  NA->>NB: file-offer
+  NB->>R: file-offer
+  alt receptor ocupado con otro archivo
+    R->>NB: file-hangup {reason: busy}
+    NB->>NA: file-hangup
+    NA->>E: file-hangup → «ya está transfiriendo»
+  else libre
+    R->>R: new RTCPeerConnection · setRemoteDescription · createAnswer
+    R->>NB: file-answer {transferId, description}
+    NB->>NA: file-answer
+    NA->>E: file-answer → setRemoteDescription
+    E-->>R: file-ice en ambos sentidos (por los nodos)
+    Note over E,R: el DataChannel se abre directo entre navegadores (SCTP/DTLS)
+    E->>E: calcula SHA-256 del archivo
+    E->>R: start {name, size, mimeType, sha256}
+    loop fragmentos de 16 KiB
+      E->>E: si bufferedAmount > 256 KiB, espera bufferedamountlow
+      E->>R: ArrayBuffer (16 KiB)
+      R->>R: acumula · actualiza progreso
     end
-  end
-  E->>DC: {tipo:"fin", id}
-  R->>R: arma Blob, verifica tamaño y SHA-256
-  alt hash coincide
-    R->>DC: {tipo:"ok", id}
-    R->>R: muestra vista previa o enlace de descarga
-  else no coincide o canal cerrado
-    R->>DC: {tipo:"error", id}
-    R->>R: marca "archivo interrumpido"
+    R->>R: arma Blob · compara tamaño · recalcula SHA-256
+    alt hash y tamaño coinciden
+      R->>E: complete {sha256}
+      R->>R: muestra enlace «Descargar»
+      E->>E: compara hash
+      E->>R: ack
+      Note over E,R: ambos cierran la conexión del archivo
+    else no coinciden o el canal se cierra
+      R->>E: abort {reason} + file-hangup
+      Note over E,R: se descarta el archivo y ambos muestran el error
+    end
   end

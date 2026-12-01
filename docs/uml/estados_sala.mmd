@@ -1,0 +1,18 @@
+stateDiagram-v2
+  [*] --> FueraDeSala
+  FueraDeSala --> PidiendoMedios: Crear sala / Unirse
+  PidiendoMedios --> FueraDeSala: permiso negado o sin cámara
+  PidiendoMedios --> EsperandoSala: getUserMedia OK · envía room-create / room-join
+  EsperandoSala --> EnSala: room-state
+  EsperandoSala --> FueraDeSala: room-error o 12 s sin respuesta
+  state EnSala {
+    [*] --> Camara
+    Camara --> Solicitando: clic compartir · getDisplayMedia
+    Solicitando --> Camara: cancelado o granted false
+    Solicitando --> Compartiendo: granted true · replaceTrack en todas
+    Compartiendo --> Camara: dejar de compartir o ended · replaceTrack(cámara)
+    Camara --> Bloqueado: otro participante comparte
+    Bloqueado --> Camara: room-state sin screenSharerId
+  }
+  EnSala --> EnSala: room-state (reconciliar conexiones)
+  EnSala --> FueraDeSala: Salir · room-left · se pierde el WebSocket

@@ -1,26 +1,39 @@
-flowchart LR
-  subgraph NAV["«component» Cliente web (navegador)"]
-    UI["«component»<br/>Interfaz (HTML/CSS)"]
-    MED["«component»<br/>CapturaMedios<br/>getUserMedia"]
-    PC["«component»<br/>ConexionPares<br/>RTCPeerConnection"]
-    CHAT["«component»<br/>Chat<br/>DataChannel 'chat'"]
-    FILE["«component»<br/>Archivos<br/>DataChannel 'archivos'"]
-    SIGC["«component»<br/>ClienteSenalizacion<br/>WebSocket"]
+flowchart TB
+  subgraph NAV["«component» Cliente web (navegador) · app.js"]
+    UI["«component»<br/>Interfaz<br/>HTML/CSS"]
+    LL["«component»<br/>LlamadaIndividual<br/>RTCPeerConnection"]
+    SG["«component»<br/>SalaGrupal (malla)<br/>una RTCPeerConnection<br/>por participante"]
+    CM["«component»<br/>CapturaMedios<br/>getUserMedia"]
+    PS["«component»<br/>PantallaCompartida<br/>getDisplayMedia +<br/>replaceTrack"]
+    CH["«component»<br/>Chat"]
+    AR["«component»<br/>Archivos<br/>DataChannel 'file-transfer'"]
+    CS["«component»<br/>ClienteSenalizacion<br/>WebSocket"]
+    UI --> LL
+    UI --> SG
+    UI --> CH
+    UI --> AR
+    LL --> CM
+    SG --> CM
+    LL --> PS
+    SG --> PS
+    LL --> CS
+    SG --> CS
+    CH --> CS
+    AR --> CS
   end
-  subgraph SRV["«component» Servidor de señalización (Node.js + ws)"]
-    WSC["«interface»<br/>/cliente"]
-    WSP["«interface»<br/>/par"]
-    REL["«component»<br/>Retransmisor"]
-    HTTP["«component»<br/>Archivos estáticos<br/>+ /health"]
+  CAD["«component» Caddy (perfil lan)<br/>HTTPS/WSS :8443 y :8444"]
+  subgraph SRV["«component» Nodo: servidor de señalización (Node.js + ws)"]
+    IC["«interface»<br/>/cliente"]
+    RT["«component»<br/>Retransmisor<br/>chat, offer, answer, ice, file-*"]
+    GS["«component»<br/>GestorSalas<br/>roster y árbitro de pantalla"]
+    IP["«interface»<br/>/par"]
+    EST["«component»<br/>Archivos estáticos + /health"]
+    IC --> RT
+    IC --> GS
+    RT --> IP
+    GS -- "room-internal" --> IP
   end
-  UI --> MED
-  UI --> CHAT
-  UI --> FILE
-  MED --> PC
-  CHAT --> PC
-  FILE --> PC
-  PC -- "SDP / ICE" --> SIGC
-  SIGC -- "WebSocket JSON" --> WSC
-  WSC --> REL
-  REL -- "reenvía" --> WSP
-  UI -. "HTTP(S) GET" .-> HTTP
+  NAV -. "WSS desde otros<br/>dispositivos" .-> CAD
+  CAD -. "WS :8080" .-> SRV
+  NAV -- "WebSocket JSON" --> SRV
+  NAV -. "HTTP(S) GET" .-> SRV

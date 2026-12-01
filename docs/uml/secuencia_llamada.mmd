@@ -1,27 +1,34 @@
 sequenceDiagram
   autonumber
-  actor A as Navegador A
+  actor A as Navegador A (Tomás)
   participant NA as nodo-a
   participant NB as nodo-b
-  actor B as Navegador B
-  A->>A: getUserMedia() y new RTCPeerConnection()
-  A->>A: createOffer() → setLocalDescription(oferta)
-  A->>NA: {type:"offer", payload: SDP}
-  NA->>NB: reenvía por /par
+  actor B as Navegador B (Angie)
+  A->>A: getUserMedia({audio, video})
+  A->>A: new RTCPeerConnection(STUN) · addTrack
+  A->>A: createOffer · setLocalDescription
+  A->>NA: offer {description}
+  NA->>NB: offer (por /par)
   NB->>B: offer
-  B->>B: getUserMedia() y setRemoteDescription(oferta)
-  B->>B: createAnswer() → setLocalDescription(respuesta)
-  B->>NB: {type:"answer", payload: SDP}
-  NB->>NA: reenvía
-  NA->>A: answer → setRemoteDescription(respuesta)
-  par Trickle ICE
-    A->>NA: {type:"ice", candidate}
-    NA->>NB: reenvía
-    NB->>B: addIceCandidate()
+  B->>B: muestra «te está llamando»
+  B->>B: Aceptar · getUserMedia · addTrack
+  B->>B: setRemoteDescription(offer) · createAnswer · setLocalDescription
+  B->>NB: answer {description}
+  NB->>NA: answer
+  NA->>A: answer
+  A->>A: setRemoteDescription(answer)
+  par Candidatos ICE (trickle)
+    A->>NA: ice {candidate}
+    NA->>NB: ice
+    NB->>B: ice → addIceCandidate (o cola si falta la descripción remota)
   and
-    B->>NB: {type:"ice", candidate}
-    NB->>NA: reenvía
-    NA->>A: addIceCandidate()
+    B->>NB: ice {candidate}
+    NB->>NA: ice
+    NA->>A: ice → addIceCandidate
   end
-  A-->>B: comprobaciones de conectividad ICE (STUN)
-  A<<->>B: DTLS-SRTP audio/video directo (sin pasar por los nodos)
+  A-->>B: comprobaciones ICE · saludo DTLS
+  A<<->>B: audio y video por SRTP (directo, no pasa por los nodos)
+  Note over A,B: iceConnectionState = connected → «En llamada»
+  A->>NA: hangup
+  NA->>NB: hangup
+  NB->>B: hangup → cierra la conexión
