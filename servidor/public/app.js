@@ -404,7 +404,8 @@ function reconciliarPeersSala() {
   }
   for (const participante of roomState.participants) {
     if (participante.id === roomState.participantId) continue;
-    obtenerTileSala(participante.id, participante);
+    const tile = obtenerTileSala(participante.id, participante);
+    actualizarEtiquetaTile(tile, participante.id);
     if (roomPeers.has(participante.id)) continue;
     const peer = crearPeerSala(participante.id);
     if (roomState.participantId.localeCompare(participante.id) < 0) {
