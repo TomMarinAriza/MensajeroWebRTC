@@ -1,6 +1,6 @@
 # Mensajero WebRTC — Sistemas Distribuidos (UTP)
 
-**Estado: interfaz web, chat, videollamada WebRTC y transferencia de archivos implementados.** Dos contenedores Docker, cada uno con señalización WebSocket y una interfaz web, se encuentran por nombre en una red bridge propia. El chat y la negociación de llamadas/transferencias usan señalización entre nodos; audio, video y archivos se transmiten entre navegadores mediante WebRTC.
+**Estado: interfaz web, chat, videollamada individual y grupal WebRTC, compartir pantalla y transferencia de archivos implementados.** La llamada grupal usa una malla entre pares: el servidor coordina salas y reenvía señales dirigidas, mientras los navegadores intercambian audio y video directamente. La prueba final con cuatro cámaras y micrófonos reales debe hacerse en los dispositivos de la sustentación.
 
 ## Requisitos
 
@@ -85,7 +85,7 @@ El acceso a cámara y micrófono requiere un origen HTTPS confiable. El perfil o
 
 Si un dispositivo no puede abrir la página, permite los puertos TCP 8443 y 8444 en el Firewall de Windows para redes privadas. Si las páginas abren pero la llamada no conecta, revisa que la Wi-Fi no tenga aislamiento entre clientes y que la VPN permita acceso a la red local. El servidor TURN sigue sin configurarse, por lo que redes restrictivas pueden impedir WebRTC aunque el sitio cargue.
 
-## Probar chat, videollamada y transferencia de archivos
+## Probar chat, videollamadas y transferencia de archivos
 
 **1. Arrancar los dos nodos**
 
@@ -100,9 +100,23 @@ docker compose up --build
 
 **3. Probar chat:** escribe en una ventana y confirma que aparece en la otra.
 
-**4. Probar llamada:** acepta el permiso de cámara y micrófono, pulsa el botón de llamada en uno de los navegadores y acepta la llamada entrante en el otro. Comprueba el video y audio en ambos sentidos; prueba silenciar, apagar la cámara y colgar.
+**4. Probar llamada:** acepta el permiso de cámara y micrófono, pulsa el botón de llamada en uno de los navegadores y acepta la llamada entrante en el otro. Comprueba el video y audio en ambos sentidos; prueba silenciar, apagar la cámara, compartir pantalla y colgar. Para compartir pantalla, pulsa el botón con el icono de monitor y elige una pantalla, ventana o pestaña en el selector del navegador. La pantalla seleccionada reemplaza temporalmente la cámara que ve el otro usuario; al detener el uso compartido, vuelve el video de la cámara. El audio del micrófono de la llamada continúa, pero no se captura el audio del sistema. También puedes finalizarlo desde los controles del navegador o del sistema.
 
-**5. Probar transferencia de archivos:** pulsa el botón de adjuntar en cualquiera de los navegadores, selecciona un archivo y espera a que el otro navegador muestre el progreso y el enlace de descarga. No es necesario iniciar una videollamada. Para verificar archivos grandes, crea uno de prueba de 20 MiB:
+Compartir pantalla requiere que el navegador soporte `getDisplayMedia`, una acción explícita del usuario y un origen seguro (`localhost` o HTTPS). Si cancelas el selector o deniegas el permiso, la llamada continúa y aparece un aviso.
+
+## Reto: llamada grupal y pantalla compartida
+
+La aplicación usa **malla (mesh)**, sin SFU ni servidor de medios. El servidor de señalización guarda el roster de cada sala y dirige ofertas, respuestas y candidatos ICE al participante correspondiente. El audio y video viajan directamente entre navegadores. Con cuatro participantes se establecen seis conexiones entre pares; cada equipo envía su video a los otros tres. Cada emisor limita el bitrate y reduce la resolución para contener el consumo de subida. Las salas admiten hasta ocho participantes, aunque la demostración del laboratorio requiere como mínimo cuatro.
+
+1. Abre cuatro navegadores, perfiles o dispositivos independientes. Reparte los usuarios entre `http://localhost:8081` y `http://localhost:8082`; para otros dispositivos, usa las direcciones HTTPS de la sección anterior.
+2. En un navegador, pulsa **Crear sala** y comparte el código que aparece en **Código de sala**.
+3. En los otros tres, pega el mismo código y pulsa **Unirse**. Cada participante debe permitir el acceso a cámara y micrófono. Comprueba el roster y la cuadrícula de videos.
+4. Pulsa **Compartir pantalla** desde un participante y elige una pantalla, ventana o pestaña. Los demás verán el contenido y el nombre de quien comparte. Pulsa de nuevo o detén la captura desde el navegador para volver a la cámara. Solo se permite una pantalla compartida por sala; gana la primera solicitud aceptada por el servidor.
+5. Prueba que un participante pueda salir y que el roster y las conexiones de los demás se actualicen. La llamada individual y la grupal se usan por separado en cada navegador.
+
+En la malla, compartir pantalla reemplaza temporalmente la pista de video de cámara en las conexiones del participante; el micrófono continúa activo y no se captura el audio del sistema. En algunos navegadores móviles `getDisplayMedia` no está disponible. Si los medios no conectan aunque la página cargue, revisa el HTTPS, los permisos, el aislamiento de clientes Wi-Fi y las limitaciones de STUN/TURN indicadas en **Problemas conocidos**.
+
+**Transferencia de archivos:** pulsa el botón de adjuntar en cualquiera de los navegadores, selecciona un archivo y espera a que el otro navegador muestre el progreso y el enlace de descarga. No es necesario iniciar una videollamada. Para verificar archivos grandes, crea uno de prueba de 20 MiB:
 
 ```bash
 node -e "require('fs').writeFileSync('prueba-20mb.bin', Buffer.alloc(20 * 1024 * 1024))"
@@ -128,7 +142,7 @@ Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `do
 ```json
 {
   "id": "uuid",
-  "type": "profile | chat | offer | answer | ice | hangup | presence | file-offer | file-answer | file-ice | file-hangup",
+  "type": "profile | chat | offer | answer | ice | hangup | presence | file-offer | file-answer | file-ice | file-hangup | room-create | room-join | room-leave | room-list | room-signal | room-share-start | room-share-stop",
   "from": "usuario que lo originó",
   "to": "destinatario (null = el otro extremo)",
   "origin": "nodo que lo recibió del cliente",
@@ -139,8 +153,12 @@ Para probar la reconexión entre nodos: `docker compose stop nodo-b` y luego `do
 
 `profile` anuncia el nombre elegido por el usuario para identificarlo en el otro nodo. `offer`, `answer` e `ice` llevan la descripción SDP y los candidatos ICE de la llamada; `file-offer`, `file-answer` y `file-ice` negocian el canal independiente de archivos. El servidor no interpreta SDP ni transporta audio, video o archivos: solo retransmite los mensajes de señalización entre nodos.
 
+En una sala, `room-signal` incluye el ID del participante de destino y el tipo de señal (`offer`, `answer` o `ice`). `room-state` distribuye el código, el roster y el participante que comparte pantalla. `room-share-start` y `room-share-stop` aplican la regla de una sola pantalla por sala. Las salas se mantienen en memoria y se pierden al reiniciar el nodo propietario.
+
 ## Problemas conocidos
 
 - No se ha configurado un servidor TURN; la videollamada y la transferencia de archivos pueden fallar en algunas redes con NAT o firewall restrictivos.
+- La malla multiplica las conexiones y el ancho de banda de subida por participante; aunque el servidor limita la sala a ocho, la demostración objetivo es de cuatro.
 - Fuera de `localhost`, el navegador requiere HTTPS para acceder a la cámara y el micrófono.
+- La disponibilidad de compartir pantalla depende del navegador y del sistema operativo; algunos navegadores móviles no ofrecen `getDisplayMedia`. Solo un participante puede compartir pantalla a la vez.
 - La cola de mensajes pendientes vive en memoria: si el nodo se reinicia se pierde.

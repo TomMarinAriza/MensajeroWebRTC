@@ -8,6 +8,7 @@ services:
     environment:
       NODE_NAME: nodo-a
       PORT: "8080"
+      PEER_NAME: nodo-b
       PEER_URL: ws://nodo-b:8080/par
     ports:
       - "127.0.0.1:8081:8080"
@@ -22,6 +23,7 @@ services:
     environment:
       NODE_NAME: nodo-b
       PORT: "8080"
+      PEER_NAME: nodo-a
       PEER_URL: ws://nodo-a:8080/par
     ports:
       - "127.0.0.1:8082:8080"
